@@ -1,0 +1,69 @@
+// Cloud Movement in C++ OpenGL
+#include <GL/glut.h>
+#include <cmath>
+
+float cloudX = 0.0f; // Initial X position of the cloud
+float speed = 0.002f; // Speed of cloud movement
+
+void display() {
+    glClear(GL_COLOR_BUFFER_BIT);
+    
+    // Draw sky
+    glColor3f(0.5f, 0.8f, 1.0f);
+    glBegin(GL_QUADS);
+        glVertex2f(-1.0f, -1.0f);
+        glVertex2f(1.0f, -1.0f);
+        glVertex2f(1.0f, 1.0f);
+        glVertex2f(-1.0f, 1.0f);
+    glEnd();
+
+    // Draw cloud
+    glPushMatrix();
+    glTranslatef(cloudX, 0.5f, 0.0f);
+    glColor3f(1.0f, 1.0f, 1.0f);
+    for (int i = 0; i < 3; ++i) {
+        float offset = i * 0.2f;
+        glBegin(GL_POLYGON);
+        for (int j = 0; j < 360; ++j) {
+            float theta = j * M_PI / 180.0f;
+            glVertex2f(0.1f * cos(theta) + offset, 0.1f * sin(theta));
+        }
+        glEnd();
+    }
+    glPopMatrix();
+
+    glutSwapBuffers();
+}
+
+void update(int value) {
+    // Update cloud position
+    cloudX += speed;
+    if (cloudX > 1.2f) {
+        cloudX = -1.2f; // Reset position if cloud moves out of view
+    }
+
+    glutPostRedisplay();
+    glutTimerFunc(16, update, 0); // 16 ms for ~60 FPS
+}
+
+void init() {
+    glClearColor(0.0f, 0.0f, 0.0f, 1.0f); // Set clear color to black
+    glMatrixMode(GL_PROJECTION);
+    glLoadIdentity();
+    gluOrtho2D(-1.0f, 1.0f, -1.0f, 1.0f); // Set 2D orthographic projection
+}
+
+int main(int argc, char** argv) {
+    glutInit(&argc, argv);
+    glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGB);
+    glutInitWindowSize(800, 600);
+    glutCreateWindow("Cloud Movement - Army Base Camp");
+
+    init();
+
+    glutDisplayFunc(display);
+    glutTimerFunc(16, update, 0);
+
+    glutMainLoop();
+    return 0;
+}
